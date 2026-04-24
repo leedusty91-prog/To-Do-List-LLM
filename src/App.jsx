@@ -3,6 +3,7 @@ import InputArea from './components/InputArea';
 import TodoItem from './components/TodoItem';
 import CalendarView from './components/CalendarView';
 import { parseTodoText } from './services/llm';
+import InteractiveBackground from './components/InteractiveBackground';
 
 export default function App() {
   const [todos, setTodos] = useState(() => {
@@ -55,13 +56,44 @@ export default function App() {
     ));
   };
 
-  const displayedTodos = viewMode === 'calendar'
-    ? (selectedDate ? todos.filter(t => t.date === selectedDate) : [])
-    : todos;
+  const getLastWeekRange = () => {
+    const today = new Date();
+    const dayOfWeek = today.getDay();
+    const daysSinceMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+    
+    const lastWeekStart = new Date(today);
+    lastWeekStart.setDate(today.getDate() - daysSinceMonday - 7);
+    lastWeekStart.setHours(0, 0, 0, 0);
+
+    const lastWeekEnd = new Date(today);
+    lastWeekEnd.setDate(today.getDate() - daysSinceMonday - 1);
+    lastWeekEnd.setHours(23, 59, 59, 999);
+
+    return { start: lastWeekStart, end: lastWeekEnd };
+  };
+
+  const getDisplayedTodos = () => {
+    if (viewMode === 'calendar') {
+      return selectedDate ? todos.filter(t => t.date === selectedDate) : [];
+    } else if (viewMode === 'lastWeek') {
+      const { start, end } = getLastWeekRange();
+      return todos.filter(t => {
+        if (!t.date) return false;
+        const [y, m, d] = t.date.split('-');
+        const tDate = new Date(y, m - 1, d);
+        return tDate >= start && tDate <= end;
+      });
+    }
+    return todos;
+  };
+
+  const displayedTodos = getDisplayedTodos();
 
   return (
-    <div className="app-container">
-      <header className="app-header">
+    <>
+      <InteractiveBackground />
+      <div className="app-container">
+        <header className="app-header">
         <div className="title-wrapper">
           <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="var(--primary)" stroke="var(--primary-hover)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="sun-icon">
             <circle cx="12" cy="12" r="4"></circle>
@@ -101,6 +133,12 @@ export default function App() {
           >
             Calendar View
           </button>
+          <button 
+            className={`toggle-btn ${viewMode === 'lastWeek' ? 'active' : ''}`}
+            onClick={() => setViewMode('lastWeek')}
+          >
+            Last Week
+          </button>
         </div>
 
         {viewMode === 'calendar' && (
@@ -117,6 +155,8 @@ export default function App() {
               <p>
                 {viewMode === 'calendar' 
                   ? (selectedDate ? 'No tasks for this date.' : 'Select a date to view tasks.') 
+                  : viewMode === 'lastWeek'
+                  ? 'No tasks from last week.'
                   : 'No tasks yet. Try adding one with text or voice!'}
               </p>
             </div>
@@ -235,6 +275,7 @@ export default function App() {
           box-shadow: 0 6px 16px rgba(245, 158, 11, 0.4);
         }
       `}</style>
-    </div>
+      </div>
+    </>
   );
 }
