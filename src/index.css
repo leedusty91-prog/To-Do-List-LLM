@@ -1,0 +1,108 @@
+:root {
+  /* Sunflower Theme - Light */
+  --bg-color: #fdfaf6;
+  --text-main: #332d27;
+  --text-muted: #8c7e70;
+  
+  --primary: #f59e0b; /* Sunflower Orange/Yellow */
+  --primary-hover: #d97706;
+  --primary-glow: rgba(245, 158, 11, 0.4);
+  
+  --secondary: #10b981; /* Leaf Green */
+  --secondary-glow: rgba(16, 185, 129, 0.4);
+  
+  --surface-bg: rgba(255, 255, 255, 0.7);
+  --surface-border: rgba(245, 158, 11, 0.2);
+  --glass-shadow: 0 8px 32px 0 rgba(131, 100, 31, 0.1);
+  
+  --radius: 20px;
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Sunflower Theme - Dark Mode */
+    --bg-color: #1a1714;
+    --text-main: #fdfaf6;
+    --text-muted: #a39587;
+    
+    --primary: #fbbf24; /* Lighter yellow in dark mode */
+    --primary-hover: #f59e0b;
+    
+    --surface-bg: rgba(45, 38, 30, 0.6);
+    --surface-border: rgba(251, 191, 36, 0.15);
+    --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 2rem;
+  transition: var(--transition);
+  position: relative;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  top: -10%;
+  left: -10%;
+  width: 120%;
+  height: 120%;
+  background-image: url('/background.png');
+  background-size: cover;
+  background-position: center;
+  z-index: -1;
+  animation: flowerBoyMove 40s ease-in-out infinite alternate;
+  filter: brightness(0.95);
+}
+
+@keyframes flowerBoyMove {
+  0% { transform: scale(1) translate(0, 0); }
+  33% { transform: scale(1.05) translate(-2%, 2%); }
+  66% { transform: scale(1.02) translate(2%, -2%); }
+  100% { transform: scale(1.08) translate(1%, 1%); }
+}
+
+#root {
+  width: 100%;
+  max-width: 600px;
+}
+
+/* Utilities */
+.glass-panel {
+  background: var(--surface-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius);
+  box-shadow: var(--glass-shadow);
+  padding: 1.5rem;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(245, 158, 11, 0.3);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(245, 158, 11, 0.5);
+}
